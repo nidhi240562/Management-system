@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Momos Stall: Order, Kitchen, Packing (standalone)</title>
+<meta name="claude:search" content="A live three-screen system for a momos stall. Staff log in by role, then use the Order counter page to take orders, the Kitchen page to cook them and the Packing page to pack and hand over. Orders update live across phones. Also known as a kitchen display system (KDS) or food stall order tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1ea;--surf:#fff;--ink:#22271f;--mute:#6a7264;--line:#d9dfd1;--chili:#c23b22;--chili-ink:#fff;--ok:#2f7a47;--warn:#a85d00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a14;--surf:#20251d;--ink:#eef1e8;--mute:#98a290;--line:#343b30;--chili:#e5583d;--ok:#5ac07c;--warn:#e0a04a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161a14;--surf:#20251d;--ink:#eef1e8;--mute:#98a290;--line:#343b30;--chili:#e5583d;--ok:#5ac07c;--warn:#e0a04a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+nav{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+nav a{flex:0 0 auto;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:9px 18px;border-radius:999px;text-decoration:none}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.item{position:relative;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;font:inherit;cursor:pointer;min-height:72px}
+.item small{display:block;color:var(--mute)}
+.item .q{position:absolute;top:8px;right:8px;background:var(--chili);color:var(--chili-ink);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.8rem;padding:0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.btn,.qty button{font:inherit;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:32px;height:32px;padding:0}
+.btn.p{background:var(--chili);color:var(--chili-ink);border-color:var(--chili)}
+.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.s{padding:4px 10px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 10px;width:100%}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+.tot{display:flex;justify-content:space-between;font-size:1.3rem;font-weight:700;margin:12px 0}
+.mute{color:var(--mute)}.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;border:1px solid var(--line)}
+.tag.new{color:var(--chili);border-color:var(--chili)}.tag.cook{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);padding:18px 4px;text-align:center}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tk{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--surf)}
+.tk.late{border-color:var(--chili)}
+.tk h3{margin:0 0 6px;display:flex;justify-content:space-between;font-size:1.2rem}
+.tk li{font-size:1.1rem;margin:2px 0}.tk ul{padding-left:20px;margin:6px 0 10px}
+.note{background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:.9rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}.sheet{background:var(--surf);border-radius:14px;padding:18px;max-width:360px;width:100%;max-height:88vh;overflow:auto}.bigtok{font-size:4.5rem;font-weight:800;line-height:1;text-align:center;color:var(--chili);margin:2px 0 10px}pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0 0 12px;background:var(--bg);padding:12px;border-radius:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.login{max-width:380px;margin:8vh auto}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.stat{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.stat b{display:block;font-size:1.3rem}.stat span{font-size:.8rem;color:var(--mute)}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media print{body{background:#fff;color:#000}#app>*:not(.modal){display:none!important}.modal{position:static;background:none;padding:0;display:block}.sheet{max-width:var(--pw,48mm);border:0;padding:0;background:#fff}.sheet .two,.sheet .hint,.sheet #cmsg{display:none}.bigtok{color:#000;font-size:3rem}pre{font-size:var(--pf,11px);background:#fff;padding:0}}
+.msg{color:var(--chili);min-height:1.3em;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card login"><h2>Connecting…</h2><div class="mute">Opening the stall system. Please sign in to Claude if asked.</div></div></div>
+<script>
+(function(){
+var P=location.pathname,K="momos-db"+P,CU="momos-cloud"+P,OW="momos-owner"+P,store={},subs=[],cloud="",owner=false,pulled=false;
+try{
+ var q=location.search,m=q.match(/[?&]cloud=([^&]+)/);
+ if(m){var u=decodeURIComponent(m[1]);if(/^https:\/\//.test(u))localStorage.setItem(CU,u)}
+ if(/[?&]owner=1/.test(q))localStorage.setItem(OW,"1");
+ cloud=(localStorage.getItem(CU)||"").replace(/\/+$/,"");owner=localStorage.getItem(OW)==="1";
+ store=JSON.parse(localStorage.getItem(K)||"{}");
+}catch(e){}
+function persist(){try{localStorage.setItem(K,JSON.stringify(store))}catch(e){}}
+function fire(){subs.slice().forEach(function(f){try{f()}catch(e){}})}
+function cl(x){return JSON.parse(JSON.stringify(x))}
+function put(p,d){if(!cloud)return;fetch(cloud+"/db/"+p.replace(/\//g,"|")+".json",d==null?{method:"DELETE"}:{method:"PUT",body:JSON.stringify(d)}).catch(function(){})}
+function sub(f){subs.push(f);if(!cloud||pulled)setTimeout(f,0);return function(){subs=subs.filter(function(x){return x!==f})}}
+function ref(p){return{
+ set:function(d){store[p]=cl(d);persist();put(p,store[p]);fire();return Promise.resolve()},
+ update:function(d){if(!store[p])return Promise.reject({code:"invalid_argument"});Object.assign(store[p],cl(d));persist();put(p,store[p]);fire();return Promise.resolve()},
+ delete:function(){delete store[p];persist();put(p,null);fire();return Promise.resolve()},
+ onSnapshot:function(n){return sub(function(){n({exists:!!store[p],data:function(){return store[p]?cl(store[p]):undefined}})})}}}
+function coll(name,flt){return{
+ where:function(a,b,c){return coll(name,function(d){return d[a]>=c})},
+ onSnapshot:function(n){return sub(function(){n({docs:Object.keys(store).filter(function(k){return k.indexOf(name+"/")===0&&(!flt||flt(store[k]))}).map(function(k){return{id:k.slice(name.length+1),data:function(){return cl(store[k])}}})})})}}}
+function pull(){fetch(cloud+"/db.json").then(function(r){return r.json()}).then(function(o){var n={};if(o)Object.keys(o).forEach(function(k){n[k.replace(/\|/g,"/")]=o[k]});var ch=JSON.stringify(n)!==JSON.stringify(store);if(ch){store=n;persist()}if(ch||!pulled){pulled=true;fire()}}).catch(function(){})}
+if(cloud){pull();setInterval(pull,3000);setTimeout(function(){if(!pulled){pulled=true;fire()}},4000)}
+window.addEventListener("storage",function(e){if(e.key===K&&!cloud){try{store=JSON.parse(e.newValue||"{}")}catch(x){}fire()}});
+window.claude={use:function(n){return Promise.resolve(n==="db"?{doc:ref,collection:coll}:n==="user"?{canEdit:function(){return Promise.resolve(owner)}}:n==="downloads"?{save:function(o){var a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();return Promise.resolve()}}:null)}};
+document.addEventListener("DOMContentLoaded",function(){var f=document.createElement("div");f.style.cssText="text-align:center;font:12px system-ui;opacity:.6;padding:10px";f.textContent=cloud?"Sync: on (all devices using this link)":"Sync: off (orders stay on this device only)";document.body.appendChild(f)});
+})();
+</script>
+<script>
+/* ===== STALL SETTINGS: edit this block for each customer ===== */
+var CONFIG={
+  name:"Momos stall",
+  menu:[["Veg steamed",60],["Paneer steamed",80],["Chicken steamed",80],["Veg fried",70],["Chicken fried",90],["Chicken tandoori",110],["Extra chutney",10],["Cold drink",20]]
+};
+/* ===== end of settings ===== */
+var SET={name:CONFIG.name,addr:"",phone:"",gstin:"",gst:0,paper:"58",menu:CONFIG.menu.map(function(m){return{n:m[0],p:m[1],on:true}})};
+var disc=0,otype="dine",seen=-1,SD=null;
+function menu(){return SET.menu.filter(function(m){return m.on!==false})}
+function tots(lines,dsc){var s=lines.reduce(function(a,l){return a+l.price*l.qty},0),d=Math.min(Math.max(0,dsc||0),s),g=Math.round((s-d)*(SET.gst||0))/100;return{sub:s,disc:d,gst:g,total:Math.round(s-d+g)}}
+function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.25);setTimeout(function(){c.close()},500)}catch(e){}}
+var ROLES={order:"Order counter",kitchen:"Kitchen",packing:"Packing"};
+var D=null,U=null,owner=false,orders=[],pins=null,editing={},lastName="",lastRole="order",ownerStep=null,pinsReady=false,qr=null,me=null,loaded=false,cart={},pay="cash",note="",msg="",bill=null;
+try{me=JSON.parse(sessionStorage.getItem("ms"))}catch(e){}
+function keep(){try{sessionStorage.setItem("ms",JSON.stringify(me))}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function inr(n){return"₹"+Number(n).toLocaleString("en-IN")}
+function today(){var s=new Date();s.setHours(0,0,0,0);return orders.filter(function(o){return o.ts>=s.getTime()}).sort(function(a,b){return a.ts-b.ts})}
+function mins(t){return Math.max(0,Math.round((Date.now()-t)/60000))}
+function hash(role,pin){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("momos:"+role+":"+pin)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function pages(){return me.role==="owner"?["order","kitchen","packing","reports","settings","access"]:[me.role]}
+function cur(){var h=location.hash.slice(1),p=pages();return p.indexOf(h)>=0?h:p[0]}
+function setStatus(id,st){var u={status:st};u[st+"At"]=Date.now();u[st+"By"]=me.name;return D.doc("orders/"+id).update(u).catch(function(){msg="Could not save. Check your connection.";render()})}
+
+function render(){
+  var app=$("#app"),w80=SET.paper==="80",rs=document.documentElement.style;rs.setProperty("--pw",w80?"72mm":"48mm");rs.setProperty("--pf",w80?"13px":"11px");
+  if(!D){return}
+  if(!me){app.innerHTML=vLogin();return}
+  var p=cur();
+  var names={order:"Order counter",kitchen:"Kitchen",packing:"Packing",reports:"Reports",settings:"Settings",access:"Staff PINs"};
+  app.innerHTML='<header><div><h1>'+esc(SET.name)+'</h1><div class="mute">'+esc(me.name)+' · '+(me.role==="owner"?"Owner":ROLES[me.role])+'</div></div><button class="btn s" data-act="out">Log out</button></header>'+
+  (pages().length>1?'<nav>'+pages().map(function(x){return'<a href="#'+x+'" class="'+(x===p?"on":"")+'">'+names[x]+'</a>'}).join("")+'</nav>':'')+
+  '<div class="msg">'+esc(msg)+'</div>'+({order:vOrder,kitchen:vKitchen,packing:vPacking,reports:vReports,settings:vSettings,access:vAccess})[p]()+(bill?vBill():"")}
+
+function vOwner(){var set=ownerStep==="set";return'<div class="card login"><h2>Owner login</h2>'+(set?'<div class="mute">First time: choose an owner PIN (at least 4 digits). You will use it every time you log in as the owner.</div><label for="op1">New owner PIN</label><input id="op1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label for="op2">Repeat PIN</label><input id="op2" type="password" inputmode="numeric" maxlength="8" autocomplete="off">':'<label for="op1">Owner PIN</label><input id="op1" type="password" inputmode="numeric" maxlength="8" autocomplete="off">')+'<div class="msg">'+esc(msg)+'</div><button class="btn p" style="width:100%" data-act="ownergo">'+(set?"Save PIN and enter":"Enter")+'</button><button class="btn" style="width:100%;margin-top:8px" data-act="ownerback">Back</button></div>'}
+function vLogin(){if(ownerStep)return vOwner();
+  return'<div class="card login"><h2>Staff login</h2><label for="ln">Your name</label><input id="ln" placeholder="e.g. Ravi" value="'+esc(lastName)+'">'+
+  '<label for="lr">Your job today</label><select id="lr">'+Object.keys(ROLES).concat(["owner"]).map(function(r){return'<option value="'+r+'"'+(r===lastRole?" selected":"")+'>'+(r==="owner"?"Owner (all pages)":ROLES[r])+'</option>'}).join("")+'</select>'+
+  '<label for="lp">PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'+(lastRole==="owner"&&pinsReady&&!(pins&&pins.owner)?'<label for="lp2">Repeat PIN</label><input id="lp2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><div class="mute" style="font-size:.85rem;margin-top:4px">First time: the PIN you type now becomes your owner PIN.</div>':'')+
+  '<div class="msg" id="lm">'+esc(msg)+'</div><button class="btn p" style="width:100%" data-act="login">Log in</button>'+
+  
+  (!pins&&loaded?'<div class="mute" style="margin-top:12px;font-size:.88rem">No PINs are set yet. The owner must log in and set them under Staff PINs.</div>':'')+'</div>'}
+
+function vOrder(){
+  var mm=menu(),lines=mm.filter(function(m){return cart[m.n]}).map(function(m){return{name:m.n,price:m.p,qty:cart[m.n]}}),t=tots(lines,disc),tot=t.total;
+  var td=today(),live=td.filter(function(o){return o.status!=="cancelled"}),sales=live.reduce(function(a,o){return a+o.total},0);
+  var stag={new:'<span class="tag new">Waiting</span>',preparing:'<span class="tag cook">Cooking</span>',ready:'<span class="tag ok">Ready</span>',packing:'<span class="tag cook">Packing</span>',done:'<span class="tag ok">Handed over</span>',cancelled:'<span class="tag">Cancelled</span>'};
+  return'<div class="grid"><div class="card"><h2>Menu</h2><div class="menu">'+mm.map(function(m){var q=cart[m.n]||0;return'<button class="item" data-act="add" data-n="'+esc(m.n)+'">'+(q?'<span class="q">'+q+'</span>':'')+esc(m.n)+'<small>'+inr(m.p)+'</small></button>'}).join("")+'</div>'+
+  '<h2 style="margin-top:18px">Current order</h2>'+(lines.length?lines.map(function(l){return'<div class="row"><div>'+esc(l.name)+'</div><div class="qty"><button aria-label="Remove one" data-act="dec" data-n="'+esc(l.name)+'">−</button><b>'+l.qty+'</b><button aria-label="Add one" data-act="add" data-n="'+esc(l.name)+'">+</button></div><b>'+inr(l.price*l.qty)+'</b></div>'}).join(""):'<div class="empty">Tap items to start an order.</div>')+
+  '<div class="two"><div><label for="ty">Order type</label><select id="ty"><option value="dine"'+(otype==="dine"?" selected":"")+'>Dine-in</option><option value="take"'+(otype==="take"?" selected":"")+'>Takeaway</option></select></div><div><label for="dc">Discount (₹)</label><input id="dc" type="number" min="0" inputmode="numeric" value="'+(disc||"")+'"></div></div>'+
+  '<label for="nt">Note for kitchen (optional)</label><input id="nt" placeholder="e.g. less spicy" value="'+esc(note)+'">'+
+  '<label for="py">Paid by</label><select id="py"><option value="cash"'+(pay==="cash"?" selected":"")+'>Cash</option><option value="upi"'+(pay==="upi"?" selected":"")+'>UPI</option></select>'+
+  qrBlock(tot)+'<div class="row"><span>Subtotal</span><span>'+inr(t.sub)+'</span></div>'+(t.disc?'<div class="row"><span>Discount</span><span>−'+inr(t.disc)+'</span></div>':'')+(t.gst?'<div class="row"><span>GST '+SET.gst+'%</span><span>'+inr(t.gst)+'</span></div>':'')+'<div class="tot"><span>Total</span><span>'+inr(tot)+'</span></div><button class="btn p" style="width:100%" '+(lines.length?"":"disabled")+' data-act="send">Payment received · Get token</button><div class="mute" style="margin-top:8px;font-size:.85rem">Collect the money first. The order reaches the kitchen only after you tap this.</div></div>'+
+  '<div class="card"><h2>Today · '+live.length+' orders · '+inr(sales)+'</h2>'+(td.length?td.slice().reverse().map(function(o){return'<div class="row"><div><b>Token '+o.no+'</b> '+stag[o.status]+'<div class="mute">'+o.items.map(function(i){return i.qty+"× "+esc(i.name)}).join(", ")+'</div></div><div style="text-align:right"><b>'+inr(o.total)+'</b><div class="mute">'+esc(o.pay.toUpperCase())+'</div><button class="btn s" data-act="rcpt" data-id="'+o.id+'">Receipt</button> '+(o.status==="new"?'<button class="btn s" data-act="cancel" data-id="'+o.id+'">Cancel and refund</button>':'')+'</div></div>'}).join(""):'<div class="empty">No orders yet today.</div>')+'</div></div>'}
+
+function tickets(sts,btnFor,label,hideTok){
+  var l=today().filter(function(o){return sts.indexOf(o.status)>=0});
+  return l.length?'<div class="tickets">'+l.map(function(o){var m=mins(o.ts);return'<div class="tk'+(m>=10?" late":"")+'"><h3><span>'+(hideTok?o.items.reduce(function(s,i){return s+i.qty},0)+" items":"Token "+o.no)+'</span><span class="mute">'+m+' min</span></h3>'+(o.type?'<div class="mute" style="margin-bottom:4px">'+(o.type==="take"?"Takeaway":"Dine-in")+'</div>':'')+'<ul>'+o.items.map(function(i){return'<li><b>'+i.qty+'×</b> '+esc(i.name)+'</li>'}).join("")+'</ul>'+(o.note?'<div class="note">Note: '+esc(o.note)+'</div>':'')+btnFor(o)+'</div>'}).join("")+'</div>':'<div class="card empty">'+label+'</div>'}
+function qrBlock(tot){if(pay!=="upi")return"";return qr?'<div style="text-align:center;margin-top:12px"><img alt="UPI QR code" src="'+esc(qr)+'" style="width:230px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:#fff"><div class="mute" style="margin-top:4px">Show this to the customer. Amount: <b>'+inr(tot)+'</b></div></div>':'<div class="mute" style="margin-top:10px;font-size:.88rem">No QR added yet. The owner can add it under Staff PINs.</div>'}
+function qrCard(){return'<div class="card" style="max-width:460px;margin-top:14px"><h2>UPI payment QR</h2>'+(qr?'<img alt="Your UPI QR code" src="'+esc(qr)+'" style="width:170px;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;margin-bottom:6px">':'<div class="mute">No QR added yet.</div>')+'<label for="qrf">'+(qr?"Replace":"Upload")+' your QR image (a screenshot from your UPI app works)</label><input id="qrf" type="file" accept="image/*">'+(qr?'<div style="margin-top:10px"><button class="btn s" data-act="rmqr">Remove QR</button></div>':'')+'</div>'}
+function vKitchen(){
+  return'<h2>Kitchen · to cook</h2>'+tickets(["new","preparing"],function(o){var pr=o.status==="preparing";return'<div class="two"><button class="btn'+(pr?" p":"")+'" '+(pr?'disabled style="opacity:1" ':'')+'data-act="st" data-st="preparing" data-id="'+o.id+'">Preparing</button><button class="btn g" data-act="st" data-st="ready" data-id="'+o.id+'">Served</button></div>'},"No orders waiting. New orders appear here by themselves.",true)}
+function vPacking(){
+  var n=today().filter(function(o){return o.status==="done"}).length;
+  return'<h2>Packing · '+n+' handed over today</h2>'+tickets(["ready","packing"],function(o){return'<button class="btn g" style="width:100%" data-act="st" data-st="done" data-id="'+o.id+'">Served</button>'},"Nothing to pack yet. Orders show up when the kitchen marks them ready.")}
+function vAccess(){
+  return'<div class="card" style="max-width:460px"><h2>Staff PINs</h2><div class="mute" style="margin-bottom:6px">Set a PIN for each job. Leave a box empty to keep its current PIN.'+(pins?"":" No PINs are set yet.")+'</div>'+
+  ["order","kitchen","packing","owner"].map(function(r){var LB=r==="owner"?"Owner":ROLES[r];if(pins&&pins[r]&&!editing[r])return'<div class="row"><div>'+LB+' PIN <span class="tag ok">Set</span></div><button class="btn s" data-act="chgpin" data-r="'+r+'">Change PIN</button></div>';return'<label for="pin-'+r+'">'+(pins&&pins[r]?"New ":"")+LB+' PIN</label><input id="pin-'+r+'" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'}).join("")+
+  (["order","kitchen","packing","owner"].some(function(r){return!(pins&&pins[r])||editing[r]})?'<div style="margin-top:12px"><button class="btn p" data-act="savepins">Save PINs</button></div>':'')+
+  '<div class="mute" style="margin-top:14px;font-size:.88rem">Staff open the same link on their own phone or computer and log in with their job PIN.</div></div>'+qrCard()}
+
+function fld(id,l,v,t){return'<label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(t||"text")+'" value="'+esc(v)+'">'}
+function harvest(){if(!SD||!$("#sn"))return;SD.name=$("#sn").value.trim()||SD.name;SD.addr=$("#sa").value.trim();SD.phone=$("#sp").value.trim();SD.gstin=$("#sg").value.trim();SD.gst=Math.max(0,Number($("#sx").value)||0);SD.paper=$("#spw").value;SD.menu=SD.menu.map(function(m,i){var a=$("#mn-"+i);return a?{n:a.value.trim()||m.n,p:Math.max(0,Number($("#mp-"+i).value)||0),on:$("#mo-"+i).checked}:m})}
+function vSettings(){if(!SD)SD=JSON.parse(JSON.stringify(SET));
+  return'<div class="card" style="max-width:640px"><h2>Business details</h2>'+fld("sn","Business name",SD.name)+fld("sa","Address (printed on receipts)",SD.addr||"")+fld("sp","Phone",SD.phone||"")+fld("sg","GSTIN (optional)",SD.gstin||"")+fld("sx","GST % added to bills (0 for none)",SD.gst||0,"number")+'<label for="spw">Receipt paper width</label><select id="spw"><option value="58"'+(SD.paper!=="80"?" selected":"")+'>58 mm (small printers)</option><option value="80"'+(SD.paper==="80"?" selected":"")+'>80 mm</option></select>'+
+  '<h2 style="margin-top:18px">Menu</h2>'+SD.menu.map(function(m,i){return'<div class="row"><input id="mn-'+i+'" value="'+esc(m.n)+'" aria-label="Item name"><input id="mp-'+i+'" type="number" min="0" style="width:90px" value="'+m.p+'" aria-label="Price"><label style="margin:0;display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="mo-'+i+'" type="checkbox" style="width:auto"'+(m.on!==false?" checked":"")+'>On</label><button class="btn s" data-act="mdel" data-i="'+i+'">Delete</button></div>'}).join("")+
+  '<div class="mute" style="font-size:.82rem;margin-top:6px">Untick On to hide an item at the counter without deleting it. Nothing changes until you press Save.</div><div style="margin-top:10px"><button class="btn s" data-act="madd">+ Add item</button></div><div style="margin-top:14px"><button class="btn p" data-act="ssave">Save settings</button></div></div>'}
+function vReports(){
+  var td=today(),ok=td.filter(function(o){return o.status!=="cancelled"}),can=td.length-ok.length;
+  function sum(f){return ok.reduce(function(s,o){return s+f(o)},0)}
+  var sales=sum(function(o){return o.total}),pay={},typ={},items={};
+  ok.forEach(function(o){pay[o.pay]=(pay[o.pay]||0)+o.total;var ty=o.type==="take"?"Takeaway":"Dine-in";typ[ty]=(typ[ty]||0)+1;o.items.forEach(function(i){var x=items[i.name]||(items[i.name]={q:0,r:0});x.q+=i.qty;x.r+=i.qty*i.price})});
+  var names=Object.keys(items).sort(function(a,b){return items[b].q-items[a].q});
+  function st(v,l){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'}
+  return'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h2 style="margin:0">Today’s report</h2><button class="btn s" data-act="csv">Download sales (CSV)</button></div><div class="stats">'+st(inr(sales),"Sales")+st(ok.length,"Orders")+st(ok.length?inr(Math.round(sales/ok.length)):"₹0","Average order")+st(inr(Math.round(sum(function(o){return o.gst||0}))),"GST collected")+st(can,"Cancelled")+'</div>'+
+  '<div class="grid"><div class="card"><h2>Best sellers</h2>'+(names.length?'<table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr>'+names.map(function(n){return'<tr><td>'+esc(n)+'</td><td>'+items[n].q+'</td><td>'+inr(items[n].r)+'</td></tr>'}).join("")+'</table>':'<div class="empty">No sales yet today.</div>')+'</div><div class="card"><h2>Split</h2>'+Object.keys(pay).map(function(k){return'<div class="row"><span>'+esc(k.toUpperCase())+'</span><b>'+inr(pay[k])+'</b></div>'}).join("")+Object.keys(typ).map(function(k){return'<div class="row"><span>'+k+' orders</span><b>'+typ[k]+'</b></div>'}).join("")+(ok.length?'':'<div class="empty">Nothing yet.</div>')+'</div></div>'}
+function billText(o){var L="------------------------\n",t=SET.name.toUpperCase()+"\n";if(SET.addr)t+=SET.addr+"\n";if(SET.phone)t+="Ph: "+SET.phone+"\n";if(SET.gstin)t+="GSTIN: "+SET.gstin+"\n";t+=L+"TOKEN "+o.no+(o.type?"  ("+(o.type==="take"?"Takeaway":"Dine-in")+")":"")+"\n"+new Date(o.ts).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+"\n"+L;o.items.forEach(function(i){t+=i.qty+" x "+i.name+"  "+inr(i.price*i.qty)+"\n"});t+=L;if(o.disc||o.gst){t+="Subtotal  "+inr(o.sub)+"\n";if(o.disc)t+="Discount  -"+inr(o.disc)+"\n";if(o.gst)t+="GST "+o.gp+"%  "+inr(o.gst)+"\n"}return t+"TOTAL  "+inr(o.total)+"\nPAID by "+o.pay.toUpperCase()+"\nThank you! Visit again."}
+function cm0(t){var m=$("#cmsg");if(m)m.textContent=t}
+function vBill(){return'<div class="modal" data-act="closeb"><div class="sheet" role="dialog" aria-label="Bill and token"><div class="mute" style="text-align:center">TOKEN NUMBER</div><div class="bigtok">'+bill.no+'</div><pre id="bt">'+esc(billText(bill))+'</pre><button class="btn p" style="width:100%;margin-bottom:8px" data-act="prt">Print receipt</button><button class="btn g" style="width:100%;margin-bottom:8px" data-act="dlr">Download receipt to print</button><div class="two"><button class="btn p" data-act="copyb">Copy bill</button><button class="btn" data-act="closeb2">Done</button></div><div class="mute hint" style="margin-top:8px;font-size:.82rem">Print prints only the receipt.</div><div class="mute" id="cmsg" style="margin-top:8px;font-size:.85rem"></div></div></div>'}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]");if(!el)return;
+  var a=el.dataset.act,n=el.dataset.n;if(a==="closeb"&&e.target!==el)return;msg="";
+  if(a==="prt"){window.print();return}if(a==="closeb"||a==="closeb2")bill=null;else if(a==="copyb"){var tx=$("#bt").textContent,cm=$("#cmsg");try{navigator.clipboard.writeText(tx).then(function(){cm.textContent="Bill copied."},function(){cm.textContent="Copy is blocked. Select the text and copy it by hand."})}catch(x){cm.textContent="Copy is blocked. Select the text and copy it by hand."}return}else if(a==="add")cart[n]=(cart[n]||0)+1;
+  else if(a==="dec"){if(cart[n]>1)cart[n]--;else delete cart[n]}
+  else if(a==="send"){
+    var mm2=menu(),lines=mm2.filter(function(m){return cart[m.n]}).map(function(m){return{name:m.n,price:m.p,qty:cart[m.n]}});if(!lines.length)return;
+    var t2=tots(lines,disc),no=today().length+1,id="o"+Date.now();
+    bill={no:no,ts:Date.now(),items:lines,sub:t2.sub,disc:t2.disc,gst:t2.gst,gp:SET.gst||0,total:t2.total,pay:pay,type:otype,note:note.trim(),status:"new",by:me.name};D.doc("orders/"+id).set(bill).catch(function(){bill=null;msg="Could not save the order. Do not hand over a token. Try again.";render()});
+    cart={};note="";disc=0}
+  else if(a==="madd"){harvest();SD.menu.push({n:"New item",p:0,on:true})}
+  else if(a==="mdel"){harvest();SD.menu.splice(Number(el.dataset.i),1)}
+  else if(a==="ssave"){harvest();D.doc("config/settings").set(SD).then(function(){SD=null;msg="Settings saved.";render()}).catch(function(){msg="Could not save settings.";render()});return}
+  else if(a==="csv"){var rows=[["Token","Time","Type","Payment","Items","Subtotal","Discount","GST","Total","Status"]];today().forEach(function(o){rows.push([o.no,new Date(o.ts).toLocaleString("en-IN"),o.type==="take"?"Takeaway":"Dine-in",o.pay,o.items.map(function(i){return i.qty+"x "+i.name}).join("; "),o.sub||o.total,o.disc||0,o.gst||0,o.total,o.status])});var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");claude.use("downloads").then(function(d){return d.save({filename:"sales-"+new Date().toISOString().slice(0,10)+".csv",data:new Blob([csv],{type:"text/csv"})})}).catch(function(){msg="Could not download here.";render()});return}
+  else if(a==="cancel")setStatus(el.dataset.id,"cancelled");
+  else if(a==="st")setStatus(el.dataset.id,el.dataset.st);
+  else if(a==="dlr"){var ob=bill;claude.use("downloads").then(function(d){if(!d){cm0("Download is not available here. Use Copy bill instead.");return}var h='<!doctype html><meta charset="utf-8"><title>Receipt Token '+ob.no+'</title><style>@page{size:'+(SET.paper==="80"?80:58)+'mm auto;margin:4mm}body{font:'+(SET.paper==="80"?14:11)+'px/1.5 ui-monospace,Menlo,Consolas,monospace;width:'+(SET.paper==="80"?72:48)+'mm;margin:0 auto}h1{font-size:46px;text-align:center;margin:6px 0}</style><div style="text-align:center">TOKEN NUMBER</div><h1>'+ob.no+'</h1><pre style="white-space:pre-wrap;margin:0">'+esc(billText(ob))+'</pre><script>window.onload=function(){window.print()}<\/script>';return d.save({filename:"receipt-token-"+ob.no+".html",data:new Blob([h],{type:"text/html"})}).then(function(){cm0("Saved. Open the file to print it.")})}).catch(function(er){cm0(er&&er.code==="declined"?"Download cancelled.":"Could not download here. Use Copy bill instead.")});return}
+  else if(a==="rcpt"){bill=orders.find(function(x){return x.id===el.dataset.id})||null}
+  else if(a==="chgpin"){editing[el.dataset.r]=true}
+  else if(a==="rmqr"){D.doc("config/qr").delete().catch(function(){})}
+  else if(a==="out"){me=null;try{sessionStorage.removeItem("ms")}catch(x){}}
+  else if(a==="ownerin"){if(!pinsReady){msg="Still connecting. Try again in a moment."}else ownerStep=pins&&pins.owner?"ask":"set"}
+  else if(a==="ownerback"){ownerStep=null}
+  else if(a==="ownergo"){var p1=$("#op1").value.trim(),p2=$("#op2");
+    if(ownerStep==="set"){if(p1.length<4||p1!==p2.value.trim()){msg=p1.length<4?"Use at least 4 digits.":"The two PINs do not match.";render();return}
+      hash("owner",p1).then(function(h){var np=Object.assign({},pins||{});np.owner=h;return D.doc("config/pins").set(np)}).then(function(){ownerStep=null;msg="";me={name:"Owner",role:"owner"};keep();location.hash="order";render()}).catch(function(){msg="Could not save the PIN.";render()});return}
+    hash("owner",p1).then(function(h){if(pins&&h===pins.owner){ownerStep=null;msg="";me={name:"Owner",role:"owner"};keep();location.hash="order"}else{msg="Wrong owner PIN."}render()});return}
+  else if(a==="login"){
+    var nm=$("#ln").value.trim(),role=$("#lr").value,pin=$("#lp").value;if(!nm&&role==="owner")nm="Owner";lastName=nm;lastRole=role;
+    if(!nm||!pin){msg="Enter your name and PIN.";render();return}
+    if(role==="owner"){
+      if(!pinsReady){msg="Still connecting. Try again in a moment.";render();return}
+      if(!pins||!pins.owner){var q2=$("#lp2");if(pin.length<4||!q2||pin!==q2.value.trim()){msg=pin.length<4?"Use at least 4 digits.":"The two PINs do not match.";render();return}
+        hash("owner",pin).then(function(h){var np=Object.assign({},pins||{});np.owner=h;return D.doc("config/pins").set(np)}).then(function(){me={name:nm,role:"owner"};keep();msg="";location.hash="order";render()}).catch(function(){msg="Could not save the PIN.";render()});return}
+      hash("owner",pin).then(function(h){if(h===pins.owner){me={name:nm,role:"owner"};keep();msg="";location.hash="order"}else{msg="Wrong PIN."}render()});return}
+    if(!pins||!pins[role]){msg="PINs are not set yet. Ask the owner.";render();return}
+    hash(role,pin).then(function(h){if(h===pins[role]){me={name:nm,role:role};keep();msg="";location.hash=role;render()}else{msg="Wrong PIN.";render()}});return}
+  else if(a==="savepins"){
+    var np=Object.assign({},pins||{}),jobs=[];
+    ["order","kitchen","packing","owner"].forEach(function(r){var v=($("#pin-"+r)||{value:""}).value.trim();if(v){jobs.push(hash(r,v).then(function(h){np[r]=h}))}});
+    if(!jobs.length){msg="Type at least one new PIN.";render();return}
+    Promise.all(jobs).then(function(){return D.doc("config/pins").set(np)}).then(function(){editing={};msg="PINs saved.";render()}).catch(function(){msg="Could not save PINs.";render()});return}
+  render()});
+document.addEventListener("input",function(e){if(e.target.id==="nt")note=e.target.value});
+document.addEventListener("change",function(e){if(e.target.id==="dc"){disc=Math.max(0,Number(e.target.value)||0);render();return}if(e.target.id==="ty"){otype=e.target.value;render();return}if(e.target.id==="lr"){lastRole=e.target.value;var l0=$("#ln");if(l0)lastName=l0.value;render();return}if(e.target.id==="py"){pay=e.target.value;render()}if(e.target.id==="qrf"){var f=e.target.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var du=c.toDataURL("image/png");if(du.length>120000)du=c.toDataURL("image/jpeg",0.75);D.doc("config/qr").set({img:du}).then(function(){msg="QR saved.";render()}).catch(function(er){msg="Could not save the QR ("+((er&&(er.code||er.message))||"unknown error")+"). "+(du.length>100000?"Try a smaller image.":"Make sure you are logged in as the owner.");render()})};im.onerror=function(){msg="That file is not a picture.";render()};im.src=u}});
+document.addEventListener("x-unused",function(){});
+window.addEventListener("hashchange",render);
+setInterval(function(){if(me&&D&&!document.activeElement.matches("input,select"))render()},30000);
+
+(async function(){
+  try{
+    if(!window.claude||!claude.use){throw 0}
+    D=await claude.use("db");U=await claude.use("user");
+    if(!D){throw 0}
+    try{owner=U?await U.canEdit():false}catch(e){}
+    var t=setTimeout(function(){if(!loaded)$("#app").innerHTML='<div class="card login"><h2>Taking too long</h2><div class="mute">Check your connection and reopen this page.</div></div>'},10000);
+    D.collection("orders").where("ts",">=",(function(){var s=new Date();s.setHours(0,0,0,0);return s.getTime()})()).onSnapshot(function(s){loaded=true;clearTimeout(t);orders=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});var nn=orders.filter(function(o){return o.status==="new"}).length;if(seen>=0&&nn>seen&&me&&(me.role==="kitchen"||me.role==="owner"))beep();seen=nn;if(!document.activeElement.matches("input,select"))render()},function(){});
+    D.doc("config/settings").onSnapshot(function(s){if(s.exists){var d=s.data(),mm=d.menu;if(mm&&!Array.isArray(mm))mm=Object.keys(mm).map(function(k){return mm[k]});SET=Object.assign({},SET,d);SET.menu=(mm&&mm.length)?mm.filter(Boolean):CONFIG.menu.map(function(m){return{n:m[0],p:m[1],on:true}});SET.gst=Number(SET.gst)||0;document.title=SET.name+" - Order, Kitchen, Packing"}if(!document.activeElement.matches("input,select"))render()},function(){});D.doc("config/qr").onSnapshot(function(s){var v=s.exists?s.data().img:null;qr=(typeof v==="string"&&v.indexOf("data:image/")===0)?v:null;if(!document.activeElement.matches("input,select"))render()},function(){});D.doc("config/pins").onSnapshot(function(s){pins=s.exists?s.data():null;pinsReady=true;if(!document.activeElement.matches("input,select"))render()},function(){});
+    render();
+  }catch(e){$("#app").innerHTML='<div class="card login"><h2>Sign in needed</h2><div class="mute">This system works for people signed in to Claude who were invited by the owner. Ask the owner to share the link with you.</div></div>'}
+})();
+</script>
+</body>
+</html>
